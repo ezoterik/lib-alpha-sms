@@ -1,0 +1,14 @@
+#!/bin/sh
+
+if [ ! -x vendor/bin/phpstan ]; then
+    echo "PHPStan is not installed; run make install-php82 first." >&2
+    exit 2
+fi
+
+vendor/bin/phpstan analyse --no-progress --level=max --memory-limit=512M --error-format=raw src tests
+status=$?
+
+case "$status" in
+    0|1) exit "$status" ;;
+    *) echo "PHPStan failed with tool status $status." >&2; exit 2 ;;
+esac

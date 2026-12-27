@@ -1,0 +1,50 @@
+#!/bin/sh
+
+lane=$1
+shift
+
+if [ ! -x vendor/bin/phpunit ]; then
+    echo "PHPUnit is not installed; run make install-php$lane first." >&2
+    exit 2
+fi
+
+set -- --fail-on-warning --fail-on-deprecation --fail-on-phpunit-warning \
+    --fail-on-phpunit-deprecation --fail-on-notice --fail-on-risky "$@"
+
+if [ "${QA_DOCKER_DIAGNOSTIC:-}" != 1 ]; then
+    exec vendor/bin/phpunit "$@"
+fi
+
+for argument do
+    case "$argument" in
+        --) break ;;
+        --log-junit|--log-junit=*|--no-logging|--no-logging=*)
+            echo "PHPUnit logging options are reserved for QA; use make test-php$lane ARGS=... instead." >&2
+            exit 2
+            ;;
+    esac
+done
+
+report="$(mktemp)" || exit 2
+trap 'rm -f -- "$report"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+vendor/bin/phpunit --log-junit "$report" "$@"
+status=$?
+
+case "$status" in
+    0|1) exit "$status" ;;
+    2)
+        # PHPUnit exit 2 can indicate either a test error or an invocation error.
+        if php -r '
+            $report = simplexml_load_file($argv[1], options: LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+            exit($report !== false && $report->xpath("/testsuites//testcase/error") ? 0 : 1);
+        ' "$report"; then
+            exit 1
+        fi
+
+        exit 2
+        ;;
+    *) echo "PHPUnit failed with tool status $status." >&2; exit 2 ;;
+esac

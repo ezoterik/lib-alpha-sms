@@ -1,0 +1,15 @@
+/vendor/
+/composer.lock
+/.phpunit.cache/
+/.phpunit.result.cache
+/phpunit.xml
+/.idea/
+/.vscode/
+
+/auth.json
+/.env
+/.env.local
+/.env.*.local
+
+/var/qa/
+/tools/**/__pycache__/

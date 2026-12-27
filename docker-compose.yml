@@ -1,0 +1,90 @@
+name: ezoterik-lib-alpha-sms-${ALPHA_SMS_CHECKOUT_ID:-local}
+
+x-php-service: &php-service
+  working_dir: /work
+  init: true
+  user: "${UID:-1000}:${GID:-1000}"
+  # Dependency installation enables network access explicitly.
+  network_mode: "${ALPHA_SMS_DOCKER_NETWORK:-none}"
+  environment:
+    # The workspace does not contain Git metadata.
+    COMPOSER_ROOT_VERSION: "${COMPOSER_ROOT_VERSION:-dev-master}"
+
+services:
+  php82:
+    <<: *php-service
+    image: ${COMPOSE_PROJECT_NAME}-php82
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      args:
+        PHP_VERSION: "8.2"
+    volumes:
+      - .:/src:ro
+      - work-php82:/work
+      - composer-cache:/tmp/composer-cache
+  php83:
+    <<: *php-service
+    image: ${COMPOSE_PROJECT_NAME}-php83
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      args:
+        PHP_VERSION: "8.3"
+    volumes:
+      - .:/src:ro
+      - work-php83:/work
+      - composer-cache:/tmp/composer-cache
+  php84:
+    <<: *php-service
+    image: ${COMPOSE_PROJECT_NAME}-php84
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      args:
+        PHP_VERSION: "8.4"
+    volumes:
+      - .:/src:ro
+      - work-php84:/work
+      - composer-cache:/tmp/composer-cache
+  php85:
+    <<: *php-service
+    image: ${COMPOSE_PROJECT_NAME}-php85
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      args:
+        PHP_VERSION: "8.5"
+    volumes:
+      - .:/src:ro
+      - work-php85:/work
+      - composer-cache:/tmp/composer-cache
+  php86:
+    <<: *php-service
+    image: ${COMPOSE_PROJECT_NAME}-php86
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      args:
+        PHP_VERSION: "8.6"
+    volumes:
+      - .:/src:ro
+      - work-php86:/work
+      - composer-cache:/tmp/composer-cache
+
+  php82-psr7v1:
+    <<: *php-service
+    image: ${COMPOSE_PROJECT_NAME}-php82
+    volumes:
+      - .:/src:ro
+      - work-php82-psr7v1:/work
+      - composer-cache:/tmp/composer-cache
+
+volumes:
+  work-php82:
+  work-php82-psr7v1:
+  work-php83:
+  work-php84:
+  work-php85:
+  work-php86:
+  composer-cache:

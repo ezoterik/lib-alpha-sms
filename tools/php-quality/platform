@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+
+composer check-platform-reqs
+php -r '
+    require "vendor/autoload.php";
+    $version = \Composer\InstalledVersions::getVersion("psr/http-message") ?? "";
+    $expected = $argv[1] === "82-psr7v1" ? "1.1." : "2.";
+    if (!str_starts_with($version, $expected)) {
+        fwrite(STDERR, "Unexpected psr/http-message version: $version; expected $expected*\n");
+        exit(1);
+    }
+    printf("psr/http-message %s\n", $version);
+' "$1"

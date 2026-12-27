@@ -1,0 +1,4 @@
+**
+!docker/php/Dockerfile
+!docker/php/dev-entrypoint
+!docker/php/php-lint

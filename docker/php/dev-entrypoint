@@ -1,0 +1,41 @@
+#!/bin/sh
+set -eu
+
+SOURCE_DIR="${SOURCE_DIR:-/src}"
+WORK_DIR="${WORK_DIR:-/work}"
+
+mkdir -p "$WORK_DIR"
+
+# Preserve the dependency lock and vendor directory for this lane.
+rsync -rlt --checksum --links --delete --no-owner --no-group --no-perms --omit-dir-times \
+    --exclude /.git \
+    --exclude /.idea \
+    --exclude /.vscode \
+    --exclude /auth.json \
+    --exclude /.env \
+    --exclude /.env.local \
+    --exclude '/.env.*.local' \
+    --exclude /.phpunit.result.cache \
+    --exclude /.phpunit.cache \
+    --exclude /composer.lock \
+    --exclude /vendor \
+    --exclude /var \
+    "$SOURCE_DIR"/ "$WORK_DIR"/
+
+cd "$WORK_DIR"
+
+if [ "${QA_DOCKER_DIAGNOSTIC:-}" != 1 ]; then
+    exec "$@"
+fi
+
+# Distinguish check failure inside Docker from a failed Docker invocation.
+if "$@"; then
+    exit 0
+else
+    COMMAND_STATUS=$?
+fi
+
+case "$COMMAND_STATUS" in
+    1) exit 42 ;;
+    *) exit "$COMMAND_STATUS" ;;
+esac
